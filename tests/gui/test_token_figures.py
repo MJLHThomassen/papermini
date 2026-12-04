@@ -31,13 +31,14 @@ def test_the_kind_switches_the_settings_groups(
     assert p.kind_row.isVisibleTo(p) and p.is_shown("dimensions")
     p.field("kind").buttons["token"].click()
     assert got[-1].kind == "token" and got[-1].label == "Boss"  # (the label is kept)
-    assert shown() == ["Size", "Token", "Token text", "Border", "Text"]
+    assert shown() == ["Size", "Token", "Token text", "Border", "Text", "Output"]
     assert p.is_shown("token_diameter_mm") and not p.is_shown("dimensions")
     assert "token" in p.step_hint.text()
     # token text: off is "none"; on, it shows the label first
     assert not p.token_text_switch.isChecked() and got[-1].token_text == "none"
     p.token_text_switch.setChecked(True)
     assert got[-1].token_text == "label" and p.is_shown("token_text_mm")
+    assert "Labels" in shown() and p.is_shown("token_label")
     # curved text: the ring is at least as wide as the text needs, and says so
     style = p.field("token_text_style")
     style.setCurrentIndex(style.findData("curved"))

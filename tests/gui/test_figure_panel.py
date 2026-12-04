@@ -273,7 +273,16 @@ def test_the_settings_follow_the_step(app, tmp_path, new_window):
     titles = lambda: [s.header.text() for s in p.sections if s.isVisibleTo(p)]
     expected = [
         ["Crop", "Background removal", "Image adjustments"],
-        ["Size", "Border", "Text", "Tab", "Front", "Back side"],
+        [
+            "Size",
+            "Labels",
+            "Border",
+            "Text",
+            "Tab",
+            "Front",
+            "Back side",
+            "Output",
+        ],
         [],
     ]
     for i, want in enumerate(expected):

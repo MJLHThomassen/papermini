@@ -48,6 +48,7 @@ from .figure_fields import (
     RESETS,
     SECTIONS,
     SPECIAL_FIELDS,
+    STYLE_AFTER,
     TWINS,
 )
 from .section import Section
@@ -121,7 +122,6 @@ class FigurePanel(QScrollArea):
         self._build_header(lay)
         self._build_empty_state(lay)
         self._build_kind_row(lay)
-        self._build_style_row(lay)
         self._build_sections(lay)
         self._build_hints()
         self._line_up_labels()
@@ -189,11 +189,11 @@ class FigurePanel(QScrollArea):
         self._labels.append(label)
 
     def _build_style_row(self, lay: QVBoxLayout) -> None:
-        """Build the Style, under the Kind: the style preset the figure has, and a
-        menu to give it to every figure or save it as a preset."""
+        """Build the Style, under the sections a style leaves alone: the style preset
+        the figure has, and a menu to give it to every figure or save it as a preset."""
         self.style_row = QWidget()
         sh = QHBoxLayout(self.style_row)
-        sh.setContentsMargins(2, 0, 0, 12)
+        sh.setContentsMargins(2, 12, 0, 12)
         sh.setSpacing(2)
         label = QLabel("Style")
         label.setObjectName("FormLabel")
@@ -242,6 +242,8 @@ class FigurePanel(QScrollArea):
                     self._add_field(box, name)
                     self._row_sections[name] = title
             lay.addWidget(box)
+            if title == STYLE_AFTER:
+                self._build_style_row(lay)
             self.sections.append(box)
 
     def _add_field(self, box: Section, name: str) -> None:
@@ -458,11 +460,17 @@ class FigurePanel(QScrollArea):
         kind = "token" if self.is_token() else "mini"
         self.kind_row.setVisible(not self._empty and self._step == Step.MINIATURE)
         self.style_row.setVisible(not self._empty and self._step == Step.MINIATURE)
-        for box, (step, title, _) in zip(self.sections, SECTIONS, strict=True):
+        for box, (step, title, names) in zip(self.sections, SECTIONS, strict=True):
             box.setVisible(
                 not self._empty
                 and step == self._step
-                and (self._measuring or self._section_applies(title, kind))
+                and (
+                    self._measuring
+                    or (
+                        self._section_applies(title, kind)
+                        and self._has_rows(box, names)
+                    )
+                )
             )
         self.step_hint.setText(
             self._step.token_hint if kind == "token" else self._step.hint
@@ -477,6 +485,14 @@ class FigurePanel(QScrollArea):
                 Step.SOURCE: ", except the crop and mask file",
                 Step.MINIATURE: ", except the labels and a token's Area",
             }[self._step]
+        )
+
+    def _has_rows(self, box: Section, names: tuple[str, ...]) -> bool:
+        """Whether ``box`` has a switch or shows one of the rows of ``names``."""
+        return box.switch is not None or any(
+            self._rows[n][0].isRowVisible(self._rows[n][1])
+            for n in names
+            if n in self._rows
         )
 
     def _section_applies(self, title: str, kind: str) -> bool:

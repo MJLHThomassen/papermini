@@ -41,13 +41,25 @@ SECTIONS = [
     (
         Step.MINIATURE,
         "Size",  # first, after the kind of figure: how big the figure prints
-        ("size", "dimensions", "token_diameter_mm", "dpi"),
+        (
+            "size",
+            "dimensions",
+            "token_diameter_mm",
+            "tab_width_mm",
+            "tab_radius_mm",
+            "tab_height_mm",
+            "token_area",
+        ),
+    ),
+    (
+        Step.MINIATURE,
+        "Labels",  # the texts printed on this figure
+        ("label", "token_label", "back_label", "back_text"),
     ),
     (
         Step.MINIATURE,
         "Token",  # a token: the figure in a circle, inside a ring
         (
-            "token_area",
             "token_fill",
             "token_fill_color",
             "token_border_mm",
@@ -61,7 +73,6 @@ SECTIONS = [
             "token_text",
             "token_text_style",
             "token_text_mm",
-            "token_label",
             "token_text_color",
         ),
     ),
@@ -85,9 +96,6 @@ SECTIONS = [
         (
             "no_tab",
             "tab_shape",
-            "tab_width_mm",
-            "tab_radius_mm",
-            "tab_height_mm",
             "tab_overlap_mm",
             "fold_mm",
             "tab_color",
@@ -96,7 +104,7 @@ SECTIONS = [
     (
         Step.MINIATURE,
         "Front",  # the front tab
-        ("tab_front", "label_color", "label", "label_size_mm"),
+        ("tab_front", "label_color", "label_size_mm"),
     ),
     (
         Step.MINIATURE,
@@ -105,15 +113,18 @@ SECTIONS = [
             "double_sided",
             "back",
             "back_color",
-            "back_text",
             "back_text_color",
             "tab_back",
             "back_label_color",
-            "back_label",
             "back_label_size_mm",
         ),
     ),
+    (Step.MINIATURE, "Output", ("dpi",)),
 ]
+
+# the Miniature section the Style row follows: the sections above it hold only settings
+# that a style leaves alone
+STYLE_AFTER = "Labels"
 
 # sections about the tabs, hidden when a mini has no tab
 TAB_SECTIONS = ("Front",)

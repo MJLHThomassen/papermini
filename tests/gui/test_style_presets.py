@@ -108,6 +108,31 @@ def test_each_preset_says_where_it_comes_from(prefs):
 # region the Style row
 
 
+def test_the_style_row_parts_the_settings_a_style_leaves_alone_from_the_rest(figures):
+    """Above the Style row: only settings a style leaves alone. Under it: only style
+    settings. (The Kind, a style setting, stays at the top.)"""
+    from papermini.gui.panels.figure_fields import (
+        FIELD_SETTINGS,
+        SECTIONS,
+        STYLE_AFTER,
+    )
+    from papermini.gui.step import Step
+    from papermini.project.figure_settings import STYLE_KEYS
+
+    p = figures.panel
+    lay = p.style_row.parentWidget().layout()
+    titles = [t for step, t, _ in SECTIONS if step == Step.MINIATURE]
+    above = titles[: titles.index(STYLE_AFTER) + 1]
+    labels = next(s for s in p.sections if s.header.text() == STYLE_AFTER)
+    assert lay.indexOf(p.style_row) == lay.indexOf(labels) + 1
+    for step, title, names in SECTIONS:
+        if step != Step.MINIATURE:
+            continue
+        for name in names:
+            style = {k in STYLE_KEYS for k in FIELD_SETTINGS.get(name, (name,))}
+            assert style == {title not in above}, (title, name)
+
+
 def test_the_style_row_shows_the_preset_the_figure_has_or_custom(figures):
     w = figures
     assert w.panel.style_name() == "Standing mini"
