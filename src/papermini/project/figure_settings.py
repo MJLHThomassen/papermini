@@ -115,7 +115,7 @@ class FigureSettings:
         style=True,
     ).field(0.6)
     tab_width_mm: float = Option(
-        label="Width",
+        label="Tab width",
         help="square tab width",
         tooltip="Width of the square tab.",
         group=_SIZE,
@@ -126,7 +126,7 @@ class FigureSettings:
         decimals=1,
     ).field(_MEDIUM.tab_width_mm)
     tab_radius_mm: float = Option(
-        label="Radius",
+        label="Tab radius",
         help="round tab radius; 12.5 makes a 25 mm base",
         tooltip="Radius of the round tab (a half disc). 12.5 mm makes a 25 mm base.",
         group=_SIZE,
@@ -138,7 +138,7 @@ class FigureSettings:
         decimals=1,
     ).field(_MEDIUM.base_mm / 2)
     tab_height_mm: float = Option(
-        label="Height",
+        label="Tab height",
         help="square tab height below the fold",
         tooltip="How far the square tab reaches below the fold line.",
         group=_SIZE,
@@ -249,7 +249,7 @@ class FigureSettings:
         style=True,
     ).field("mirror")
     back_text: str | None = Option(
-        label="Text",
+        label="Back text",
         help="text on the back with --back text or text_number",
         none_means="the label",
         tooltip="Text for the back (empty = the tab label). It is sized to fit the "
@@ -418,7 +418,7 @@ class FigureSettings:
         slider=180,
     ).field(0)
     label: str | None = Option(
-        label="Text",
+        label="Front tab",
         help="text on the front tab; '' for none",
         none_means="the file name",
         tooltip="Text printed on the front tab (empty = the file name). Also the default "
@@ -468,7 +468,7 @@ class FigureSettings:
         style=True,
     ).field("same")
     back_label: str | None = Option(
-        label="Text",
+        label="Back tab",
         help="text on the back tab, when --tab-back is not same; '' for none",
         none_means="the file name",
         tooltip="Text printed on the back tab (empty = the file name).",

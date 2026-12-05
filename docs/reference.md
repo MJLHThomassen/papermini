@@ -91,24 +91,33 @@ the desktop app in depth, and how the pipeline works.
     brightness, contrast, saturation, hue, and *Reset adjustments*; see
     [Color adjustments](#color-adjustments)).
   - **Miniature:** at the top, the **Kind**: *Standing mini* or *Token* (see
-    [Tokens](#tokens)). Under it, the **Style**: the style preset the figure
-    has, or *Custom* (see [Style presets](#style-presets)). A standing mini has
-    these sections:
-    - *Size*: creature size, figure height and width, image resolution.
+    [Tokens](#tokens)). Then the settings that belong to this one figure,
+    which a style leaves as they are:
+    - *Size*: creature size, figure height and width, and the tab's width,
+      radius or height.
+    - *Labels*: the text of the front tab, the back tab and the back. Each
+      shows only when that part prints text, and the section hides when none
+      does.
+
+    Under them, the **Style**: the style preset the figure has, or *Custom*
+    (see [Style presets](#style-presets)). Then the sections a style sets:
     - *Border*: the printed cut line, the margin, its fill, rounding and detail.
     - *Text*: the font of all the piece's text.
-    - *Tab*: what the front and back tab share, such as the shape and size.
-    - *Front*: what the front tab shows, and its label.
+    - *Tab*: what the front and back tab share, such as the shape and color.
+    - *Front*: what the front tab shows, and the color and size of its text.
     - *Back side*: what the back shows, and what the back tab shows.
+    - *Output*: the image resolution.
 
     *Tab* and *Back side* each have a checkbox at the right of their header that
     turns the whole section on or off (*Print a tab*, *Print a back side*); both
     are on by default. A section that is off shows only its header and cannot
     be opened. Without a tab, *Front* and the back tab's settings are hidden. A
-    token has *Size* (creature size, diameter, image resolution), *Token*,
-    *Token text*, *Border* and *Text*. Its *Token text* has a checkbox in its
-    header, and its *Border* has the checkboxes *Print a cut line* and *Print
-    an outline*; all are off by default.
+    token has *Size* (creature size, diameter, and the *Area* of the figure in
+    the circle) and *Labels* (its label, when its text shows one) above the
+    **Style**, and *Token*, *Token text*, *Border*, *Text* and *Output* under
+    it. Its *Token text* has a checkbox in its header, and its *Border* has the
+    checkboxes *Print a cut line* and *Print an outline*; all are off by
+    default.
     **Export…** at the bottom saves this figure as an SVG (the piece with its
     cut line, to print or cut) or a PNG (a picture of the piece, for a virtual
     tabletop): pick the file type in the save dialog. A figure that shows
@@ -413,15 +422,6 @@ A standing paper miniature, or a flat round token.
 At the top of the step. A token has its own groups (*Token* and *Token text*) and
 no back side or tab; see [Tokens](#tokens).
 
-##### Style
-`--preset NAME_OR_FILE`\
-The style preset the figure has: how the piece looks, without its size or text.
-Pick a preset to give it to the figure, or use the **⋯** menu beside it to give
-this style to every figure or save it as a preset. See
-[Style presets](#style-presets).
-
-Under the Kind. It shows *Custom* when the figure matches no preset.
-
 #### Size
 
 ##### Creature size
@@ -429,8 +429,8 @@ Under the Kind. It shows *Custom* when the figure matches no preset.
 The D&D size of the creature: it fills in the figure height, the tab and a
 token's diameter.
 
-Picking a size fills in *Figure height*, the tab's *Width*, *Height* and
-*Radius* (and a token's *Diameter*) from the project's size table, for example 48 mm
+Picking a size fills in *Figure height*, *Tab width*, *Tab height* and
+*Tab radius* (and a token's *Diameter*) from the project's size table, for example 48 mm
 tall on a 50 mm base for *Large*. The values stay editable: changing one by hand makes the
 figure *Custom*. A hint under it shows the size's squares and base, and which
 table they come from; a warning shows when the figure is wider than its
@@ -460,25 +460,87 @@ Shown for a token, in place of the figure's height and width. The creature size
 fills it in with its base (50 mm for *Large*); changing it by hand makes the token
 *Custom*.
 
-##### Image resolution
-`--dpi` [300 dpi]\
-The resolution of the printed picture.
+##### Tab width
+`--tab-width-mm` [25 mm, from the Medium size]\
+The width of a square tab.
 
-300 suits most printers; lower values make smaller files.
+Shown for a standing mini with a square tab. Match it to the slot of your stand. The creature size makes it as wide as the
+size's round base.
 
-#### Token
+##### Tab radius
+`--tab-radius-mm` [12.5 mm, from the Medium size]\
+The radius of a round tab.
 
-A token's picture and ring. Shown for a token.
+Shown for a standing mini with a round tab (*Shape* under *Tab*). 12.5 mm makes a 25 mm (one-inch) base; 25 mm
+makes a 50 mm base for a large creature. The creature size sets it to half its
+round base.
+
+##### Tab height
+`--tab-height-mm` [12.5 mm, from the Medium size]\
+How far a square tab reaches below the fold.
+
+Shown for a standing mini with a square tab. A taller tab holds better in a deep slot or gives more room to glue.
 
 ##### Area
 `--token-area x0,y0,x1,y1` [the whole figure, fitted]\
 The square of the picture that fills the circle, as fractions of the picture.
 
-Empty, the whole figure is fitted in the circle, with 8% of its width free on
+Shown for a token. Empty, the whole figure is fitted in the circle, with 8% of its width free on
 each side (above the nameplate, when there is one). In the Miniature view, drag the
 figure to move it and drag a corner of the box around it to make it bigger or
 smaller; the figure moves with the mouse, and the token is built again when you
 let go. *Clear* fits it again.
+
+#### Labels
+
+The texts printed on this figure, which a style leaves as they are. Each is
+shown only when that part prints text, and the section is hidden when none does.
+
+##### Front tab
+`--label` [the file name]\
+The text on the front tab.
+
+Shown when *Tab shows* under *Front* has the label. Empty, it is the file
+name. On the command line, `--label ""` prints no text. It is also the back
+text when *Back text* is empty, and it is printed on the back tab while that
+shows the same as the front.
+
+##### Back tab
+`--back-label` [the file name]\
+The text on the back tab.
+
+Shown when the back tab's own *Tab shows* under *Back side* has the label.
+Empty, it is the file name. On the command line, `--back-label ""` prints no
+text.
+
+##### Back text
+`--back-text` [the label]\
+The text on a text back.
+
+Shown when *Shows* under *Back side* is *Text* or *Text and number*. Empty,
+it is the front tab's label. It is centred on the body and sized as large as
+fits; a long text wraps. On the sheet it is upside down, and it reads the right way up once the
+piece is folded.
+
+##### Label
+`--label` [the file name]\
+The label on the token, the same as a standing mini's.
+
+Shown when the token's text (*Shows* under *Token text*) has the label.
+
+#### Style
+`--preset NAME_OR_FILE`\
+The style preset the figure has: how the piece looks, without its size or text.
+Pick a preset to give it to the figure, or use the **⋯** menu beside it to give
+this style to every figure or save it as a preset. See
+[Style presets](#style-presets).
+
+Under the size and labels; the sections under it are the settings a style sets.
+It shows *Custom* when the figure matches no preset.
+
+#### Token
+
+A token's picture and ring. Shown for a token.
 
 ##### Background
 `--token-fill color|image` [color]\
@@ -527,10 +589,6 @@ The size of the token's text.
 It decides how much of the token the text covers: the nameplate is a little taller
 than the text, and curved text needs a ring about 1.4 times as wide. A label too
 long for the nameplate shrinks to fit.
-
-##### Label
-`--label` [the file name]\
-The label on the token, the same as a standing mini's.
 
 ##### Color
 `--token-text-color` [#ffffff (white)]\
@@ -672,7 +730,8 @@ tab share; what each tab shows is under *Front* and *Back side*. See
 Adds a tab under the figure.
 
 Turn it off for a figure that goes into a slotted or magnetic base. Without a
-tab, *Front* and the tab settings under *Back side* are hidden.
+tab, *Front*, the tab's sizes and labels, and the tab settings under *Back
+side* are hidden.
 
 ##### Shape
 `--tab-shape square|round` [square]\
@@ -683,27 +742,6 @@ that folds outwards, so the figure stands on it. On a double-sided mini the
 two half discs fold out to opposite sides and make a full circle.
 
 ![A square tab with the label, and a green round tab](screenshots/settings/tab-shape.png)
-
-##### Width
-`--tab-width-mm` [25 mm, from the Medium size]\
-The width of a square tab.
-
-Match it to the slot of your stand. The creature size makes it as wide as the
-size's round base.
-
-##### Radius
-`--tab-radius-mm` [12.5 mm, from the Medium size]\
-The radius of a round tab.
-
-Shown when *Shape* is *Round*. 12.5 mm makes a 25 mm (one-inch) base; 25 mm
-makes a 50 mm base for a large creature. The creature size sets it to half its
-round base.
-
-##### Height
-`--tab-height-mm` [12.5 mm, from the Medium size]\
-How far a square tab reaches below the fold.
-
-A taller tab holds better in a deep slot or gives more room to glue.
 
 ##### Overlap into figure
 `--tab-overlap-mm` [0 mm]\
@@ -742,8 +780,8 @@ fill.
 
 #### Front
 
-The front tab: what it shows, and its label. Shown for a standing mini with a
-tab.
+The front tab: what it shows, and the color and size of its text. Shown for a
+standing mini with a tab. Its text is *Front tab* under *Labels*.
 
 ![The front tab with the label, with the number and with both](screenshots/settings/tab-number.png)
 
@@ -764,15 +802,6 @@ The color of the front tab's label and number.
 
 Shown unless *Tab shows* is *Nothing*. Pick one that shows on the tab's fill
 color: a dark label on a dark tab disappears.
-
-##### Text
-`--label` [the file name]\
-The text on the front tab.
-
-Shown when *Tab shows* has the label. Empty, it is the file name. On the
-command line, `--label ""` prints no text. It is also the back text when
-*Text* under *Back side* is empty, and it is printed on the back tab while that
-shows the same as the front.
 
 ##### Size
 `--label-size-mm` [3.4 mm]\
@@ -797,7 +826,8 @@ both sides. Off prints only the front. See
 What is on the back half.
 
 *Mirrored drawing* is the figure seen from behind. *Blank* is plain paper in
-*Paper color*, for example to draw on. *Text* is plain paper with *Text* on it.
+*Paper color*, for example to draw on. *Text* is plain paper with *Back text*
+(under *Labels*) on it.
 *Number* is plain paper with the copy's number on it, as large as fits, so
 you can tell the goblins apart across the table. *Text and number* puts the
 number above the text. See [Numbered copies](#numbered-copies). The cut line
@@ -809,15 +839,6 @@ The color of a back that is not the mirrored drawing.
 
 Shown when *Shows* is not *Mirrored drawing*. The back's tab keeps the tab's
 fill color.
-
-##### Text
-`--back-text` [the label]\
-The text on a text back.
-
-Shown when *Shows* is *Text* or *Text and number*. Empty, it is the front
-tab's label. It is centred on the body and sized as large as fits; a long text
-wraps. On the sheet it is upside down, and it reads the right way up once the
-piece is folded.
 
 ##### Text color
 `--back-text-color` [#000000 (black)]\
@@ -831,8 +852,8 @@ What the back tab shows.
 
 Shown on a double-sided mini with a tab. *Same as front* prints what the front
 tab shows, with its text, size and color. The other choices are those of
-*Tab shows* under *Front*, with the back tab's own *Color*, *Text* and *Size*
-below it.
+*Tab shows* under *Front*, with the back tab's own *Color* and *Size* below
+it, and its text in *Back tab* under *Labels*.
 
 ##### Color
 `--back-label-color` [#000000 (black)]\
@@ -840,18 +861,19 @@ The color of the back tab's label and number.
 
 Shown when *Tab shows* is neither *Same as front* nor *Nothing*.
 
-##### Text
-`--back-label` [the file name]\
-The text on the back tab.
-
-Shown when *Tab shows* has the label. Empty, it is the file name. On the
-command line, `--back-label ""` prints no text.
-
 ##### Size
 `--back-label-size-mm` [3.4 mm]\
 The largest size of the back tab's label.
 
 Shown when *Tab shows* has the label. A long label shrinks to fit the tab.
+
+#### Output
+
+##### Image resolution
+`--dpi` [300 dpi]\
+The resolution of the printed picture.
+
+300 suits most printers; lower values make smaller files.
 
 ### Step 3, Print sheet
 
@@ -1400,8 +1422,8 @@ papermini comes with three presets:
   text;
 - *Token*: a round token that shows its label.
 
-**Giving a figure a style.** In **2 Miniature**, the **Style** under the *Kind*
-shows the preset the figure has, or *Custom* when it matches none. Pick a preset
+**Giving a figure a style.** In **2 Miniature**, the **Style**, under the
+figure's size and labels, shows the preset the figure has, or *Custom* when it matches none. Pick a preset
 to give its settings to the figure, as one step in the undo history. Each style
 setting the preset does not hold goes back to its default. The figure gets a copy
 of the settings: changing the figure later leaves the preset as it is, and
