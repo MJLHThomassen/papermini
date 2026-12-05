@@ -1734,6 +1734,7 @@ class MainWindow(QMainWindow):
             self.crop_view.set_outline(m.source_outline)
             self.panel.set_aspect(m.aspect)
         self.panel.set_auto_fill_gaps(m.close_px)
+        self.panel.set_auto_overlap(m.tab_overlap_mm)
         if not m.tab_overlap_used:
             self.panel.set_overlap_hint("unused")
         elif m.joint_is_narrow:

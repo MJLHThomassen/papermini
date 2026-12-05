@@ -20,7 +20,7 @@ class Params:
     tab_width_mm: float  # square tab
     tab_radius_mm: float  # round tab (a half disc; 12.5 = a 25 mm base)
     tab_height_mm: float  # below the fold line
-    tab_overlap_mm: float  # how far the tab reaches up into the figure
+    tab_overlap_mm: float | None  # reach up past the fold; None: automatic
     fold_mm: float  # fold line above the silhouette's lowest point
     keep_all: bool  # bridge detached parts to the figure
     margin_fill: str  # "color" (margin_color) or "image": what shows in the margin

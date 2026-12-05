@@ -149,20 +149,25 @@ class FigureSettings:
         step=0.5,
         decimals=1,
     ).field(_MEDIUM.tab_height_mm)
-    tab_overlap_mm: float = Option(
+    tab_overlap_mm: float | None = Option(
         label="Overlap into figure",
         help="tab reach above the fold, adds paper beside narrow feet",
+        none_means="up to where both sides of the tab meet the figure, when only a "
+        "narrow strip holds it",
         tooltip="How far the tab reaches up past the fold line. It only adds paper "
         "where the figure's bottom is narrower than the tab (feet, a tail), to "
-        "strengthen the joint.",
+        "strengthen the joint.\n"
+        "Auto: when only a narrow strip holds the tab, the tab reaches up until both "
+        "its sides meet the figure.",
         group=_SIZE,
         widget=(0, 30),
         unit="mm",
+        auto=True,
         kinds=("mini",),
         step=0.5,
         decimals=1,
         style=True,
-    ).field(0.0)
+    ).field(None)
     fold_mm: float = Option(
         label="Fold above lowest point",
         help="fold line above the lowest point of the outline",

@@ -42,8 +42,10 @@ def test_a_figure_builds_rebuilds_after_an_edit_and_saves(
     assert wait(lambda: fig.up_to_date), fig.error
     assert fig.mini.figure_height_mm == pytest.approx(32, abs=0.05)  # Medium
     assert fig.mini.source_outline and crop_view_marks(w.crop_view)  # on the source
-    # defaults (fold and overlap 0) on a wide joint: no note under the overlap field
-    assert fig.mini.tab_overlap_used and fig.mini.tab_joint_mm > 10
+    # defaults (fold 0, automatic overlap) on a wide joint: no overlap and no note under
+    # the overlap field
+    assert fig.mini.tab_overlap_mm == 0 and fig.mini.tab_joint_mm > 10
+    assert fig.mini.tab_overlap_used
     assert not w.panel.overlap_hint.isVisibleTo(w.panel)
 
     # edit through the panel -> rebuild with the new height

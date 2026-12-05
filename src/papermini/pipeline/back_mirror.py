@@ -72,6 +72,7 @@ class BackMirror:
             if back in ("text", "number", "text_number")
             else None,
             tab_overlap_used=lay.tab_overlap_used,
+            tab_overlap_px=lay.tab_overlap_px,
             tab_joint_px=lay.tab_joint_px,
             tab_circles=[
                 c

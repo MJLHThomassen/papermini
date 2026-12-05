@@ -157,7 +157,8 @@ class MiniBuilder:
             method=fm.method,
             tab_overlap_used=lay.tab_overlap_used
             or not prm.tab
-            or prm.tab_overlap_mm == 0,
+            or not prm.tab_overlap_mm,
+            tab_overlap_mm=lay.tab_overlap_px * s if prm.tab else 0.0,
             tab_joint_mm=lay.tab_joint_px * s if prm.tab else 0.0,
             tab_width_mm=lay.tab_width_px * s if prm.tab else 0.0,
             close_px=fm.close_px,
@@ -337,14 +338,20 @@ class MiniBuilder:
     def _log_result(
         log, name: str, lay: Layout, prm: Params, piece: _Piece, path_px: CutPath
     ) -> None:
-        """Report the piece's size, and a tab overlap that has no effect."""
+        """Report the piece's size, an automatic tab overlap, and a tab overlap that
+        has no effect."""
+        s = 1.0 / lay.px_per_mm
         if prm.tab and not lay.tab_overlap_used and prm.tab_overlap_mm:
             log(
                 f"  {name}: note: the tab overlap has no effect here - the figure's "
                 "bottom is wider than the tab (it only matters for narrow feet or "
                 "tails)"
             )
-        s = 1.0 / lay.px_per_mm
+        if prm.tab and prm.tab_overlap_mm is None and lay.tab_overlap_px:
+            log(
+                f"  {name}: the tab reaches {lay.tab_overlap_px * s:.1f} mm up into the "
+                "figure, to strengthen the joint"
+            )
         log(
             f"  {name}: figure {lay.figure_height_px * s:.1f} mm high, "
             f"piece {piece.width_mm:.1f} x {piece.height_mm:.1f} mm, cut line "

@@ -97,7 +97,7 @@ FIGURE_FIELDS: dict[str, tuple[str, Any, Any, dict[str, Any]]] = {
     "tab_width_mm": ("tab_width_mm", 30.0, 30.0, {}),
     "tab_radius_mm": ("tab_radius_mm", 20.0, 20.0, {}),
     "tab_height_mm": ("tab_height_mm", 15.0, 15.0, {}),
-    "tab_overlap_mm": ("tab_overlap_mm", 3.0, 3.0, {}),
+    "tab_overlap_mm": ("tab_overlap_mm.auto", False, 0.0, {}),
     "fold_mm": ("fold_mm", 2.0, 2.0, {}),
     "no_tab": ("no_tab", False, True, {}),  # (the switch prints a tab)
     "tab_shape": ("tab_shape", "round", "round", {}),
