@@ -1,6 +1,13 @@
-# papermini
+[![Latest version](https://img.shields.io/github/v/release/MJLHThomassen/papermini?label=latest%20version)](https://github.com/MJLHThomassen/papermini/releases/latest)
+[![Download](https://img.shields.io/badge/download-latest%20release-blue)](https://github.com/MJLHThomassen/papermini/releases/latest)
+[![CI](https://github.com/MJLHThomassen/papermini/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MJLHThomassen/papermini/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/github/license/MJLHThomassen/papermini)](LICENSE)
+[![Downloads](https://img.shields.io/github/downloads/MJLHThomassen/papermini/total)](https://github.com/MJLHThomassen/papermini/releases)
+[![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)](https://github.com/MJLHThomassen/papermini/releases/latest)
 
-Turn images (PNG/JPG) into **print-ready paper miniatures** for tabletop games like D&D (Dungeons & Dragons).
+# Papermini
+
+Turn images (PNG/JPG) into **print-ready paper miniatures** for tabletop games like D&D (Dungeons & Dragons), or generate outlines and cut files from images for hobby projects.
 
 *Disclaimer: This tool is 100% vibecoded!*
 
