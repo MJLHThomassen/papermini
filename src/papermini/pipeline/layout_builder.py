@@ -11,6 +11,7 @@ from .figure_scaler import FigureScaler
 from .hex_color import HexColor
 from .image_extender import ImageExtender
 from .layout import Layout
+from .mini import Mini
 from .morphology import Morphology
 from .params import Params
 
@@ -133,6 +134,7 @@ class LayoutBuilder:
             tab_height_px=tab_depth_mm * pxmm,
             figure_height_px=y1 - y0 + 1,
             tab_overlap_used=overlap_used,
+            tab_overlap_px=0.0 if tab is None else tab.fold - tab.top,
             tab_joint_px=joint,
             tab_circles=marks.circles,
             label_max_w_px=marks.label_w,
@@ -267,18 +269,46 @@ class LayoutBuilder:
 
     def _tab(self, sil: np.ndarray, sy1: int, prm: Params, pxmm: float) -> _Tab:
         """Place the tab: centred on the silhouette's bottom band, its fold just above
-        the silhouette's lowest point."""
+        the silhouette's lowest point, and reaching up past the fold by the overlap, or
+        by the automatic overlap when that is not set."""
         tab_w_mm, tab_depth_mm = self._tab_size_mm(prm)
         cx = self._band_centre(sil, int(sy1 - prm.tab_band_mm * pxmm), sy1)
         fold = sy1 - prm.fold_mm * pxmm
-        return _Tab(
+        tab = _Tab(
             shape=prm.tab_shape,
             cx=cx,
             fold=fold,
-            top=fold - prm.tab_overlap_mm * pxmm,
+            top=fold,
             width=tab_w_mm * pxmm,
             height=tab_depth_mm * pxmm,
         )
+        if prm.tab_overlap_mm is None:
+            rise = self._auto_overlap(sil, tab, prm.fillet_mm * pxmm, pxmm)
+        else:
+            rise = prm.tab_overlap_mm * pxmm
+        return replace(tab, top=fold - rise)
+
+    def _auto_overlap(
+        self, sil: np.ndarray, tab: _Tab, fillet_px: float, pxmm: float
+    ) -> float:
+        """Return how far ``tab``, which has no overlap, must reach up past the fold for
+        both its side edges to meet the silhouette, in px.
+
+        It is 0 when the paper at the fold already holds the tab firmly. An edge with
+        no silhouette above it does not count, and when neither edge meets the
+        silhouette it is 0 too.
+        """
+        near, wx0, wy0, _ = self._cut_without_overlap(sil, tab, fillet_px)
+        joint = self._joint_px(near, tab, wx0, wy0)
+        if not Mini.narrow_joint(joint / pxmm, tab.width / pxmm):
+            return 0.0
+        fold = round(tab.fold)
+        rises = []
+        for x in (round(tab.cx - tab.width / 2), round(tab.cx + tab.width / 2)):
+            rows = np.flatnonzero(sil[: fold + 1, x])
+            if len(rows):
+                rises.append(fold - int(rows[-1]))
+        return float(max(rises, default=0))
 
     @staticmethod
     def _band_centre(m: np.ndarray, y0: int, y1: int) -> int:
@@ -337,14 +367,18 @@ class LayoutBuilder:
     ) -> tuple[bool, float]:
         """Return whether the tab's overlap changes the cut shape, and how much paper
         holds the tab, right above the fold (px)."""
-        overlap_used = self._overlap_matters(cut, sil, tab, fillet_px)
-        joint = 0.0
-        row = round(tab.fold) - 1
-        if 0 <= row < cut.shape[0]:
-            jx0 = max(0, round(tab.cx - tab.width / 2))
-            jx1 = round(tab.cx + tab.width / 2) + 1
-            joint = float(np.count_nonzero(cut[row, jx0:jx1]))
-        return overlap_used, joint
+        return self._overlap_matters(cut, sil, tab, fillet_px), self._joint_px(cut, tab)
+
+    @staticmethod
+    def _joint_px(cut: np.ndarray, tab: _Tab, ox: int = 0, oy: int = 0) -> float:
+        """Return how much of the cut shape ``cut`` lies across the tab right above the
+        fold, in px. ``cut`` starts at column ``ox`` and row ``oy`` of the canvas."""
+        row = round(tab.fold) - 1 - oy
+        if not 0 <= row < cut.shape[0]:
+            return 0.0
+        jx0 = max(0, round(tab.cx - tab.width / 2) - ox)
+        jx1 = round(tab.cx + tab.width / 2) + 1 - ox
+        return float(np.count_nonzero(cut[row, jx0:jx1]))
 
     def _overlap_matters(
         self, cut: np.ndarray, sil: np.ndarray, tab: _Tab, fillet_px: float
@@ -355,21 +389,36 @@ class LayoutBuilder:
         bottom it lies inside the outline (or in notches the fillet fills anyway).
         Re-does the tab without the overlap in a window around it and compares.
         """
-        top, fold = round(tab.top), round(tab.fold)
-        if top >= fold:
+        if round(tab.top) >= round(tab.fold):
             return False
+        alt, wx0, wy0, k = self._cut_without_overlap(sil, tab, fillet_px)
+        h, w = alt.shape
+        inner = (slice(k, h - k), slice(k, w - k))
+        return bool(
+            np.any((cut[wy0 : wy0 + h, wx0 : wx0 + w] > 0)[inner] != (alt > 0)[inner])
+        )
+
+    def _cut_without_overlap(
+        self, sil: np.ndarray, tab: _Tab, fillet_px: float
+    ) -> tuple[np.ndarray, int, int, int]:
+        """Return the cut shape around ``tab`` as it is without the tab's overlap.
+
+        The cut shape is a window of the silhouette, from a little above the top of the
+        overlap to a little below the fold, with the tab drawn in and the inner corners
+        rounded. Also returns the window's first column and row in the canvas, and the
+        width of its rim, where the rounding sees a cut-off neighbourhood.
+        """
+        top, fold = round(tab.top), round(tab.fold)
         x0, x1 = round(tab.cx - tab.width / 2), round(tab.cx + tab.width / 2)
         m = int(np.ceil(4 * max(fillet_px, 1.0))) + 2
-        h, w = cut.shape
+        h, w = sil.shape
         wy0, wy1 = max(0, top - m), min(h, fold + m)
         wx0, wx1 = max(0, x0 - m), min(w, x1 + m + 1)
         alt = sil[wy0:wy1, wx0:wx1].copy()
-        self._draw_tab(alt, replace(tab, top=tab.fold), wx0, wy0)  # no overlap
+        self._draw_tab(alt, replace(tab, top=tab.fold), wx0, wy0)
         if fillet_px > 0:
             alt = self._morph.close(alt, fillet_px)
-        k = m // 2  # skip the window rim, where closing sees a cut-off neighbourhood
-        inner = (slice(k, alt.shape[0] - k), slice(k, alt.shape[1] - k))
-        return bool(np.any((cut[wy0:wy1, wx0:wx1] > 0)[inner] != (alt > 0)[inner]))
+        return alt, wx0, wy0, m // 2
 
     def _add_top_bridge(
         self, cut: np.ndarray, sil: np.ndarray, sy0: int, prm: Params, pxmm: float

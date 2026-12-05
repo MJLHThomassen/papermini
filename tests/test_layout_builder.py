@@ -193,6 +193,86 @@ def test_tab_overlap_only_matters_for_narrow_bottoms(
         assert not np.any((lay.figure > 0) & (lay.cut == 0))
 
 
+def _leg_figure(body_cx: int = 500) -> np.ndarray:
+    """Return the mask of a body, 500 px wide and centred on column ``body_cx``, on
+    one narrow leg in column 500 that is the only part reaching down to the tab."""
+    m = np.zeros((1400, 1000), np.uint8)
+    cv2.ellipse(m, (body_cx, 500), (250, 350), 0, 0, 360, 255, -1)
+    cv2.rectangle(m, (470, 800), (530, 1250), 255, -1)
+    return m
+
+
+def _edge_held(lay, x: int) -> bool:
+    """Tell whether the cut shape runs without a gap up column ``x``, from the fold to
+    the drawing."""
+    fold = round(lay.folds[0][2])
+    drawn = np.flatnonzero(lay.figure[:fold, x])
+    return len(drawn) > 0 and bool(lay.cut[drawn[-1] : fold, x].all())
+
+
+def _tab_edges(lay) -> tuple[int, int]:
+    """Return the tab's outermost columns above the fold."""
+    x0, x1, _ = lay.folds[0]
+    return int(np.ceil(x0)), int(np.floor(x1))
+
+
+@pytest.mark.parametrize(
+    "narrow_tab",
+    [{"tab_width_mm": 12.0}, {"tab_shape": "round", "tab_radius_mm": 6.0}],
+    ids=["square", "round"],
+)
+def test_the_automatic_overlap_reaches_up_until_both_tab_edges_meet_the_figure(
+    pipeline, rgb_like, params, narrow_tab
+):
+    m = _leg_figure()
+    auto = pipeline.layouts.build(m, rgb_like(m), params(**narrow_tab))
+    left, right = _tab_edges(auto)
+    assert auto.tab_overlap_px > 0
+    assert _edge_held(auto, left) and _edge_held(auto, right)
+    assert auto.tab_joint_px / auto.px_per_mm == pytest.approx(12, abs=0.5)
+
+    # it is the least overlap that does: 1 mm less leaves a gap beside an edge
+    less = (auto.tab_overlap_px / auto.px_per_mm) - 1
+    short = pipeline.layouts.build(
+        m, rgb_like(m), params(tab_overlap_mm=less, **narrow_tab)
+    )
+    assert not (_edge_held(short, left) and _edge_held(short, right))
+
+
+def test_the_automatic_overlap_ignores_a_tab_edge_with_no_figure_above_it(
+    pipeline, rgb_like, params
+):
+    m = _leg_figure(body_cx=700)  # the body is off to the right of the leg
+    lay = pipeline.layouts.build(m, rgb_like(m), params(tab_width_mm=12.0))
+    left, right = _tab_edges(lay)
+    assert not lay.figure[:, left].any()  # nothing above the left edge
+    assert lay.tab_overlap_px > 0 and _edge_held(lay, right)
+    assert lay.tab_joint_px / lay.px_per_mm == pytest.approx(12, abs=0.5)
+
+
+def test_the_automatic_overlap_is_0_when_the_figure_holds_the_tab_firmly(
+    pipeline, ghost, rgb_like, params, mask_options
+):
+    clean = pipeline.cleaner.clean(ghost(), mask_options(close_px=9))
+    auto = pipeline.layouts.build(clean, rgb_like(clean), params(tab_width_mm=22.0))
+    none = pipeline.layouts.build(
+        clean, rgb_like(clean), params(tab_width_mm=22.0, tab_overlap_mm=0)
+    )
+    assert auto.tab_overlap_px == 0
+    assert np.array_equal(auto.cut, none.cut)
+
+
+def test_the_automatic_overlap_is_0_when_the_figure_is_narrower_than_the_tab(
+    pipeline, rgb_like, params
+):
+    m = _leg_figure()
+    lay = pipeline.layouts.build(m, rgb_like(m), params(tab_width_mm=25.0))
+    left, right = _tab_edges(lay)
+    assert not lay.figure[:, left].any() and not lay.figure[:, right].any()
+    assert lay.tab_overlap_px == 0
+    assert lay.tab_joint_px / lay.px_per_mm < 8  # still a narrow joint
+
+
 def test_round_tab_is_a_half_disc(pipeline, ghost, rgb_like, params, mask_options):
     clean = pipeline.cleaner.clean(ghost(), mask_options(close_px=9))
     lay = pipeline.layouts.build(

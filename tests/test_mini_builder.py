@@ -328,3 +328,31 @@ def test_adjustments_change_the_print_not_the_outline(
     assert p[cy, cx, 0] > p[cy, cx, 1] + 100  # red...
     assert abs(a[cy, cx, 0] - a[cy, cx, 1]) <= 2  # ...printed grey
     assert a[cy, cx, 3] == p[cy, cx, 3] == 255
+
+
+def test_an_automatic_tab_overlap_is_reported_on_the_mini_and_in_the_log(
+    tmp_path, pipeline_mini, params, mask_options
+):
+    """A body on one narrow leg: the automatic overlap reaches up to the body, and the
+    mini and the log say how far."""
+    mask = np.zeros((1400, 1000), np.uint8)
+    cv2.ellipse(mask, (500, 500), (250, 350), 0, 0, 360, 255, -1)
+    cv2.rectangle(mask, (470, 800), (530, 1250), 255, -1)
+    Image.fromarray(np.dstack([255 - mask // 2] * 3)).save(tmp_path / "f.png")
+    Image.fromarray(mask).save(tmp_path / "m.png")
+    notes = []
+    m = pipeline_mini(
+        tmp_path / "f.png",
+        params(tab_width_mm=12.0),
+        mask_options(mask_path=tmp_path / "m.png"),
+        log=notes.append,
+    )
+    assert m.tab_overlap_mm > 1 and m.tab_overlap_used and not m.joint_is_narrow
+    assert any(f"reaches {m.tab_overlap_mm:.1f} mm up" in n for n in notes)
+
+    typed = pipeline_mini(
+        tmp_path / "f.png",
+        params(tab_width_mm=12.0, tab_overlap_mm=0),
+        mask_options(mask_path=tmp_path / "m.png"),
+    )
+    assert typed.tab_overlap_mm == 0 and typed.joint_is_narrow

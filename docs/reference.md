@@ -744,18 +744,26 @@ two half discs fold out to opposite sides and make a full circle.
 ![A square tab with the label, and a green round tab](screenshots/settings/tab-shape.png)
 
 ##### Overlap into figure
-`--tab-overlap-mm` [0 mm]\
+`--tab-overlap-mm` [up to where both sides of the tab meet the figure, when only a narrow strip holds it]\
 How far the tab reaches up past the fold, into the figure.
 
 Without overlap, the tab is joined to the figure only where the figure itself
 reaches the fold. That is fine for two feet planted wide, but when only the
 tip of a tail or a single claw reaches down, that tiny strip is all that holds
 the tab, and it tears when you fold it. An overlap adds paper beside it, up to
-the figure, so the tab is held along its whole width. The app warns when only
-a narrow strip holds the tab. Where the figure's bottom is already wider than
-the tab, the overlap adds nothing, and the app says so.
+the figure, so the tab is held along its whole width.
 
-![The flying dragon's tab with no overlap, joined only at the tail tip, and with 4 mm overlap, joined along its whole width](screenshots/settings/tab-overlap.png)
+*Auto*, the default, adds an overlap only when a narrow strip holds the tab:
+less than 10 mm, and less than 60% of the tab's width. The tab then reaches up
+until both of its sides meet the figure, and the box shows how far that is. A
+side with no part of the figure above it does not count. Turn off *Auto* to set
+the overlap yourself, or give `--tab-overlap-mm` on the command line.
+
+The app warns when only a narrow strip still holds the tab, for example when
+the figure is narrower than the tab. Where the figure's bottom is already wider
+than the tab, an overlap you set adds nothing, and the app says so.
+
+![The flying dragon's tab with no overlap, joined only at the tail tip, and with the automatic overlap, joined along its whole width](screenshots/settings/tab-overlap.png)
 
 ##### Fold above lowest point
 `--fold-mm` [0 mm]\
@@ -1061,7 +1069,7 @@ the value its [creature size](#creature-sizes) fills in.
 | `--tab-width-mm` / `--tab-height-mm` | 25 / 12.5 (Medium) | square tab size (height measured below the fold) |
 | `--tab-radius-mm` | 12.5 (Medium) | round tab radius (12.5 makes a 25 mm base) |
 | `--tab-color` | #ffffff | tab color (everything below the fold), behind the label; independent of the margin color |
-| `--tab-overlap-mm` | 0 | how far the tab reaches up past the fold. It only adds paper where the figure's bottom is narrower than the tab (feet, a tail), to strengthen the joint; on a wide bottom it has no effect, and the app says so |
+| `--tab-overlap-mm` | up to where both sides of the tab meet the figure, when only a narrow strip holds it | how far the tab reaches up past the fold. It only adds paper where the figure's bottom is narrower than the tab (feet, a tail), to strengthen the joint; a set overlap on a wide bottom has no effect, and the app says so |
 | `--fold-mm` | 0 | fold line distance above the silhouette's lowest point |
 | `--no-tab` | off | no tab |
 | `--double-sided` / `--no-double-sided` | on | front plus back, joined at a top fold, with a tab at both ends; `--no-double-sided` prints the front only |

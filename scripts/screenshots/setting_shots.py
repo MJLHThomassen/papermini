@@ -300,17 +300,20 @@ class SettingShots:
         self._compare("font", samples, 6)
 
     def _tab_overlap(self) -> None:
-        """Compare how far the tab reaches up the figure."""
+        """Compare a tab without overlap with the automatic overlap."""
         notes = {
-            0: "the tab hangs from the tail tip",
-            4: "the tab holds the tail and the claws",
+            0.0: "the tab hangs from the tail tip",
+            None: "the tab holds the tail and the claws",
         }
         samples = []
         for overlap, note in notes.items():
             m = self._mini(FLY, height_mm=36, tab_overlap_mm=overlap, **ONE_SIDE)
-            samples.append(
-                Sample(m, f"Overlap {overlap} mm", note, self._bottom(m, 18))
+            title = (
+                f"Overlap {overlap:g} mm"
+                if overlap is not None
+                else f"Auto: {m.tab_overlap_mm:.1f} mm"
             )
+            samples.append(Sample(m, title, note, self._bottom(m, 18)))
         self._compare("tab-overlap", samples, 6)
 
     def _fold(self) -> None:

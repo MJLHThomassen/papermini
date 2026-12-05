@@ -23,8 +23,9 @@ class Layout:
     # double-sided with a back of text or a number: where it may go (cx, cy, max_w, max_h), px
     back_box: tuple[float, float, float, float] | None = None
     # False when the tab's overlap lies entirely inside the silhouette (a figure whose
-    # bottom is wider than the tab), i.e. tab_overlap_mm has no visible effect
+    # bottom is wider than the tab), i.e. the overlap has no visible effect
     tab_overlap_used: bool = True
+    tab_overlap_px: float = 0.0  # how far the tab reaches up past the fold
     tab_joint_px: float = (
         0.0  # width of paper joining tab and figure, just above the fold
     )

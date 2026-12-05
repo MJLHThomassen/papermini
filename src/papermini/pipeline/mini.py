@@ -44,6 +44,7 @@ class Mini:
     figure_width_mm: float = 0.0  # measured width of the drawing
     aspect: float = 1.0  # width / height of the drawing in the image
     tab_overlap_used: bool = True  # False: the tab overlap changed nothing here
+    tab_overlap_mm: float = 0.0  # how far the tab reaches up past the fold
     tab_joint_mm: float = 0.0  # paper joining tab and figure (0: no tab)
     tab_width_mm: float = 0.0
     close_px: int = 0  # closing radius used (the automatic one if unset)
@@ -75,8 +76,16 @@ class Mini:
     def joint_is_narrow(self) -> bool:
         """Whether the paper joining the tab to the figure is narrow enough to tear when
         folded. A miniature without a tab has no joint."""
-        return bool(self.tab_width_mm) and self.tab_joint_mm < min(
-            self.NARROW_JOINT_MM, self.NARROW_JOINT_SHARE * self.tab_width_mm
+        return bool(self.tab_width_mm) and self.narrow_joint(
+            self.tab_joint_mm, self.tab_width_mm
+        )
+
+    @classmethod
+    def narrow_joint(cls, joint_mm: float, tab_width_mm: float) -> bool:
+        """Tell whether ``joint_mm`` of paper is too narrow to hold a tab
+        ``tab_width_mm`` wide."""
+        return joint_mm < min(
+            cls.NARROW_JOINT_MM, cls.NARROW_JOINT_SHARE * tab_width_mm
         )
 
     @property

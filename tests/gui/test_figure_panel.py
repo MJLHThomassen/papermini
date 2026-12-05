@@ -349,6 +349,44 @@ def test_strength_and_gap_filling_are_sliders(
     )
 
 
+def test_the_tab_overlap_has_an_auto_checkbox_beside_its_box(
+    fonts, app, prefs, size_calculator, qt_fonts, themes
+):
+    from papermini.gui.panels.figure_panel import FigurePanel
+
+    p = FigurePanel(prefs, size_calculator, fonts, qt_fonts, themes)
+    p.set_settings(FigureSettings(), "x", "x")
+    ov = p.field("tab_overlap_mm")
+    assert ov.auto.isChecked() and not ov.spin.isEnabled()
+    got = []
+    p.changed.connect(got.append)
+
+    p.set_auto_overlap(4.7)  # what the last build worked out
+    assert ov.spin.value() == pytest.approx(4.7) and p.settings().tab_overlap_mm is None
+    ov.auto.setChecked(False)  # carry on from the automatic value
+    assert ov.spin.isEnabled() and got[-1].tab_overlap_mm == pytest.approx(4.7)
+    ov.spin.setValue(0.0)
+    assert got[-1].tab_overlap_mm == 0
+    ov.auto.setChecked(True)
+    assert got[-1].tab_overlap_mm is None and ov.spin.value() == pytest.approx(4.7)
+
+
+@pytest.mark.parametrize(
+    ("overlap", "advice"),
+    [(None, "turn off Auto and set an overlap"), (0.0, "Raise the overlap")],
+)
+def test_a_narrow_joint_note_gives_advice_for_the_overlap_in_use(
+    fonts, app, prefs, size_calculator, qt_fonts, themes, overlap, advice
+):
+    from papermini.gui.panels.figure_panel import FigurePanel
+
+    p = FigurePanel(prefs, size_calculator, fonts, qt_fonts, themes)
+    p.set_settings(FigureSettings(tab_overlap_mm=overlap), "x", "x")
+    p.set_overlap_hint("narrow", 4.8)
+    assert not p.overlap_hint.isHidden()
+    assert "4.8 mm" in p.overlap_hint.text() and advice in p.overlap_hint.text()
+
+
 def test_number_fields_follow_the_back_side(
     fonts, app, prefs, size_calculator, qt_fonts, themes
 ):

@@ -5,6 +5,7 @@ from functools import partial
 
 from ...project.option import Option
 from ..theme_service import ThemeService
+from .auto_number_field import AutoNumberField
 from .check_field import CheckField
 from .choice_field import ChoiceField
 from .color_field import ColorField
@@ -44,5 +45,5 @@ class FieldFactory:
         if option.slider is not None:
             return partial(IntSliderField, themes=self._themes)
         if option.widget:
-            return NumberField
+            return AutoNumberField if option.auto else NumberField
         return TextField

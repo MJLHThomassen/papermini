@@ -548,10 +548,17 @@ class FigurePanel(QScrollArea):
         "is already inside the outline. It only matters for narrow feet or tails.",
         "narrow": "Only {joint:.1f} mm of paper joins the tab to the figure (its bottom is "
         "narrow), which may tear when folded. Raise the overlap to strengthen it.",
+        "narrow_auto": "Only {joint:.1f} mm of paper joins the tab to the figure, which "
+        "may tear when folded. The figure is narrower than the tab, so the automatic "
+        "overlap adds nothing. Use a narrower tab, or turn off Auto and set an overlap.",
     }
 
     def set_overlap_hint(self, kind=None, joint: float = 0.0):
-        """Note under 'Overlap into figure': None, "unused" or "narrow" (with the joint width)."""
+        """Show the note under the tab overlap field: None, "unused" or "narrow" (with
+        the joint width). A narrow joint under the automatic overlap gets a note of its
+        own."""
+        if kind == "narrow" and self._fields["tab_overlap_mm"].value() is None:
+            kind = "narrow_auto"
         show = kind in self.OVERLAP_HINTS and not self._value("no_tab")
         if show:
             self.overlap_hint.setText(self.OVERLAP_HINTS[kind].format(joint=joint))
@@ -670,6 +677,10 @@ class FigurePanel(QScrollArea):
     def set_auto_fill_gaps(self, px: int):
         """The gap filling the last build picked automatically, shown while Auto is on."""
         self.field("fill_gaps").set_auto_value(px)
+
+    def set_auto_overlap(self, mm: float):
+        """The tab overlap the last build worked out, shown while Auto is on."""
+        self.field("tab_overlap_mm").set_auto_value(mm)
 
     def set_aspect(self, aspect):
         """The selected figure's own width / height, for the linked size fields."""
